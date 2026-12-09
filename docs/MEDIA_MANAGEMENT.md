@@ -18,7 +18,7 @@ Inventaire réalisé sur `origin/main` au commit `e364d71`. Le chemin réel dans
 
 Douze captures ont été examinées. Aucune n’est identique octet pour octet. Deux angles supplémentaires du buffet fleuri ont été écartés pour éviter les répétitions. La capture des confiseries claires a été écartée au profit de la table sucrée, qui situe mieux les pièces dans leur ensemble. Les anciennes cartes restent des références.
 
-La vidéo fournie est un reel vertical consacré à Noël. Elle reste dans les réalisations pour préserver son cadrage natif et la cohérence de l’accueil toute l’année. Le premier écran conserve un visuel fixe, immédiatement disponible et sans lecture automatique.
+Le reel vertical ouvre le site, muet et en boucle. Sur ordinateur, il occupe le côté droit du premier écran. Sur mobile, il remplit l’arrière-plan. Le poster apparaît avant la lecture et reste affiché lorsque l’autoplay est bloqué ou lorsque la réduction des animations ou des données est demandée. Un contrôle permet de lire ou mettre en pause. Le reel reste aussi accessible dans les réalisations.
 
 ## Fichiers web
 

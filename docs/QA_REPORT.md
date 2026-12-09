@@ -15,3 +15,9 @@ L’archive de recette contient les captures desktop et mobile de l’accueil, d
 Les résultats portent sur Chromium et les jeux de données fictifs de la suite. Ils ne constituent pas une certification d’accessibilité ni une validation des exigences de production.
 
 Résultat final dans le Cloud. Build de production et typage réussis. Les 14 tests ont réussi, sept par profil. L’espace de gestion répond 404 avec la configuration par défaut. Les vues principales ont aussi été inspectées à partir des captures.
+
+## Vidéo, demandes et stockage PostgreSQL
+
+Le build de production et les 20 tests Playwright sont passés avec SQLite, puis avec PostgreSQL 17 en conteneur local. Les deux séries couvrent la lecture manuelle du reel en mode mouvement réduit, les CTA vers les formulaires distincts, l’enregistrement d’un dossier après révision, le transfert d’une inspiration et le passage d’une date de la conciergerie au formulaire de réservation. La lecture automatique sans son a aussi été vérifiée sur ordinateur et mobile émulé.
+
+Le déploiement Netlify et la connexion à une base de production restent à vérifier depuis le compte Netlify du projet.

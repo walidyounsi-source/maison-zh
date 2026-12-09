@@ -31,6 +31,24 @@ export function FavoriteButton({id,label,category}:{id:string,label:string,categ
 }
 export function Gallery() {
   const [filter,setFilter]=useState('Tout');
+  const dialog=useRef<HTMLDialogElement>(null);
+  const [selected,setSelected]=useState<(typeof galleryPhotos)[number]>();
+  const [note,setNote]=useState('');
+  const {items,save}=useFavorites();
+
+  function open(photo:(typeof galleryPhotos)[number]) {
+    setSelected(photo);
+    setNote(items.find(item=>item.id===photo.id)?.note??'');
+    dialog.current?.showModal();
+  }
+  function saveInspiration() {
+    if(!selected)return;
+    const favorite={id:selected.id,label:selected.label,category:selected.category,note};
+    save(items.some(item=>item.id===selected.id)
+      ? items.map(item=>item.id===selected.id?favorite:item)
+      : [...items,favorite]);
+  }
+
   return <>
     <div className="tabs" aria-label="Filtrer la galerie">
       {['Tout','Entreprises','Réceptions','Gastronomie'].map(category=>(
@@ -40,7 +58,7 @@ export function Gallery() {
     <div className="gallery">
       {galleryPhotos.filter(photo=>filter==='Tout'||photo.category===filter).map(photo=>(
         <article key={photo.id}>
-          <Picture id={photo.id}/>
+          <div className="gallery-image-frame"><Picture id={photo.id}/><button type="button" className="gallery-image-button" aria-label={'Voir en détail · '+photo.label} onClick={()=>open(photo)}/></div>
           <div className="dish"><h2>{photo.label}</h2><FavoriteButton id={photo.id} label={photo.label} category={photo.category}/></div>
         </article>
       ))}
@@ -55,6 +73,22 @@ export function Gallery() {
         <p id="galerie-film-description">{galleryVideo.description}</p>
       </div>
     </section>}
+    <dialog ref={dialog} className="gallery-dialog" aria-label={selected?.label||'Détail d’une réalisation'}>
+      {selected&&<>
+        <button type="button" className="icon-button gallery-dialog-close" aria-label="Fermer la réalisation" onClick={()=>dialog.current?.close()}><X size={20}/></button>
+        <Picture id={selected.id}/>
+        <div className="gallery-dialog-copy">
+          <p className="eyebrow">{selected.category}</p>
+          <h2>{selected.label}</h2>
+          <p>{selected.alt}.</p>
+          <label>Ce qui vous inspire<textarea maxLength={300} value={note} onChange={event=>setNote(event.target.value)}/></label>
+          <div className="actions">
+            <button type="button" className="secondary" onClick={()=>{saveInspiration();dialog.current?.close();}}>Enregistrer dans mon carnet</button>
+            <Link className="button" href="/contact?profil=particulier&carnet=1" onClick={()=>{saveInspiration();dialog.current?.close();}}>Créer une demande avec cette inspiration</Link>
+          </div>
+        </div>
+      </>}
+    </dialog>
   </>;
 }
 export function Notebook() {
@@ -84,11 +118,22 @@ export function Estimator({initial='plat-central'}:{initial?:Formula}) {
   const result=valid?estimate(event,formula,guests,true):null;
   return <div className="estimate-grid"><form className="panel" onSubmit={e=>e.preventDefault()}><label>Type d’événement<select value={event} onChange={e=>setEvent(e.target.value as EventType)}>{Object.entries(eventTypes).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label><label>Formule<select value={formula} disabled={event==='chef'} onChange={e=>setFormula(e.target.value as Formula)}>{Object.entries(formulas).map(([id,f])=><option key={id} value={id}>{f.name}</option>)}</select></label><div className="fields"><label>Adultes<input type="number" min="1" max="10000" value={adults} onChange={e=>setAdults(e.target.value)}/></label><label>Enfants<input type="number" min="0" max="10000" value={children} onChange={e=>setChildren(e.target.value)}/></label></div><label className="check"><input type="checkbox" checked={kitTest} onChange={e=>setKitTest(e.target.checked)}/> Simuler un kit vaisselle par convive</label></form><section className="panel result" aria-live="polite"><h2>Estimation de base</h2>{result?<><strong>{euros(result.cents)}</strong><p>{result.guests} convives × {euros(result.unit)}. {result.hypothesis}</p>{kitTest&&<p>Hypothèse kit vaisselle séparée · {euros(kit.cents*guests)}</p>}</>:<p>{capacityMessage(event,guests)||(event==='chef'?'Chef à domicile sur devis.':'Renseignez un nombre de convives valide.')}</p>}<p>{estimateNotice}</p><Link className="button" href={'/devis?event='+event+'&formule='+formula}>Demander un devis <ArrowUpRight size={17}/></Link></section><Inclusions/></div>;
 }
-const empty = {profile:'', event:'', date:'', alternate:'', flexible:false, hours:'', city:'', postal:'', venue:'', setting:'', multiDay:false, adults:'', children:'0', countType:'estimatif', format:'', logistics:'', formula:'', preferences:[] as string[], dietary:'', services:[] as string[], budget:'', budgetUnit:'', inspiration:'', firstName:'', lastName:'', email:'', phone:'', company:'', channel:'', message:'', marketing:false, privacy:false, website:''};
+const empty = {role:'',profile:'', event:'', date:'', alternate:'', flexible:false, hours:'', city:'', postal:'', venue:'', setting:'', multiDay:false, adults:'', children:'0', countType:'estimatif', format:'', logistics:'', formula:'', preferences:[] as string[], dietary:'', services:[] as string[], budget:'', budgetUnit:'', inspiration:'', firstName:'', lastName:'', email:'', phone:'', company:'', channel:'', message:'', marketing:false, privacy:false, website:''};
 const labels=['Profil','Type d’événement','Date et lieu','Convives','Formule','Préférences gastronomiques','Inclusions','Contraintes alimentaires','Services complémentaires','Budget et inspiration','Coordonnées','Récapitulatif'];
-export function RequestForm({kind,initialEvent='',initialFormula='',initialAdults='',initialDate='',attach=false}:{kind:'devis'|'reservation'|'detailed',initialEvent?:string,initialFormula?:string,initialAdults?:string,initialDate?:string,attach?:boolean}) {
+export type Audience = 'particulier' | 'professionnel';
+
+export function RequestForm({kind,initialEvent='',initialFormula='',initialAdults='',initialDate='',attach=false,audience}:{kind:'devis'|'reservation'|'detailed',initialEvent?:string,initialFormula?:string,initialAdults?:string,initialDate?:string,attach?:boolean,audience?:Audience}) {
   const detailed=kind==='detailed';
-  const [data,setData]=useState({...empty,profile:initialEvent==='corporate'?'Entreprise':'',event:initialEvent,formula:initialFormula,adults:initialAdults,date:initialDate});
+  const professional=audience==='professionnel';
+  const [data,setData]=useState({
+    ...empty,
+    profile:professional||initialEvent==='corporate'?'Entreprise':audience==='particulier'?'Particulier':'',
+    event:professional?'corporate':initialEvent,
+    formula:initialFormula,
+    adults:initialAdults,
+    date:initialDate,
+  });
+  const [review,setReview]=useState(false);
   const [step,setStep]=useState(0);
   const [error,setError]=useState('');
   const [done,setDone]=useState('');
@@ -126,8 +171,11 @@ export function RequestForm({kind,initialEvent='',initialFormula='',initialAdult
   const formula=data.formula as Formula;
   const limit=Object.hasOwn(eventTypes,event) && guests>0 ? capacityMessage(event,guests) : '';
   const amount=Object.hasOwn(eventTypes,event) && Object.hasOwn(formulas,formula)?estimate(event,formula,guests,true):null;
-  const availableEvents= data.profile==='Entreprise'||data.profile==='Agence événementielle'
-    ? {corporate:eventTypes.corporate,private:eventTypes.private} : eventTypes;
+  const availableEvents:Record<string,string> = audience==='particulier'
+    ? {wedding:eventTypes.wedding,private:eventTypes.private,chef:eventTypes.chef}
+    : data.profile==='Entreprise'||data.profile==='Agence événementielle'
+      ? {corporate:eventTypes.corporate,private:eventTypes.private}
+      : eventTypes;
   const corporate=data.event==='corporate';
   const menuChoices=Object.hasOwn(formulas,formula)?Object.values({...formulas[formula].categories,...sides}).flat():[];
   function checks(key:'preferences'|'services',choices:readonly string[]) {
@@ -135,28 +183,35 @@ export function RequestForm({kind,initialEvent='',initialFormula='',initialAdult
   }
   const groups=[
     select('profile','Votre profil',{'Entreprise':'Entreprise','Particulier':'Particulier','Agence événementielle':'Agence événementielle'},true),
-    <div key="event">{select('event','Type d’événement',availableEvents,true)}{corporate&&select('format','Format professionnel souhaité',{cocktail:'Cocktail',seminaire:'Séminaire ou conférence',lancement:'Lancement ou inauguration',buffet:'Buffet ou repas d’équipe',vip:'Réception VIP ou presse',brunch:'Petit-déjeuner ou brunch',agence:'Événement pour une agence',autre:'Autre format'})}</div>,
-    <div key="date" className="fields">{input('date','Date souhaitée','date',kind==='reservation')}{input('alternate','Date alternative','date')}{input('city','Ville','text',true)}{input('postal','Code postal')}{detailed&&<>{input('hours','Horaires')}{input('venue','Lieu ou « à définir »')}{select('setting','Cadre',{intérieur:'Intérieur',extérieur:'Extérieur',mixte:'Mixte'})}{check('multiDay','Plusieurs jours')}</>}{check('flexible','Date flexible')}{corporate&&input('logistics','Besoins logistiques ou administratifs') }<p>{availability}</p></div>,
+    <div key="event">{!professional&&select('event','Type d’événement',availableEvents,true)}
+      {audience==='particulier'&&data.event==='private'&&select('format','Format de réception',{anniversaire:'Anniversaire',famille:'Réception familiale',brunch:'Brunch',autre:'Autre réception'})}
+      {corporate&&select('format','Format professionnel souhaité',{cocktail:'Cocktail',seminaire:'Séminaire ou conférence',lancement:'Lancement ou inauguration',buffet:'Buffet ou repas d’équipe',vip:'Réception VIP ou presse',brunch:'Petit-déjeuner ou brunch',agence:'Événement pour une agence',autre:'Autre format'})}</div>,
+    <div key="date" className="fields">{input('date','Date souhaitée','date',kind==='reservation')}{input('alternate','Date alternative','date')}{input('city','Ville','text',true)}{input('postal','Code postal')}{(detailed||professional)&&input('hours','Horaires')}{(detailed||audience)&&input('venue','Lieu ou « à définir »')}{detailed&&select('setting','Cadre',{intérieur:'Intérieur',extérieur:'Extérieur',mixte:'Mixte'})}{(detailed||professional)&&check('multiDay','Plusieurs jours')}{check('flexible','Date flexible')}{corporate&&input('logistics','Besoins logistiques ou administratifs') }<p>{availability}</p></div>,
     <div key="guests" className="fields">{input('adults','Adultes','number',true)}{input('children','Enfants','number')}{detailed&&select('countType','Nombre de convives',{estimatif:'Estimatif',définitif:'Définitif'})}{limit&&<p role="status">{limit} <Link href="/contact">Contacter l’équipe</Link></p>}</div>,
     event==='chef'?<p key="chef">Chef à domicile sur devis.</p>:select('formula','Formule envisagée',{'plat-central':formulas['plat-central'].name,'a-l-assiette':formulas['a-l-assiette'].name,autre:'Autre format',conseil:'J’aimerais être conseillé'}),
     menuChoices.length?checks('preferences',menuChoices):<p key="prefs">Vous pourrez préciser vos préférences dans le commentaire ou choisir une formule.</p>,
     <Inclusions key="inclusions"/>,
-    <label key="diet">Notre cuisine est halal. Indiquez vos besoins alimentaires sans données nominatives<textarea maxLength={800} value={data.dietary} onChange={e=>update('dietary',e.target.value)}/></label>,
-    checks('services',[...extras,'Verrerie','Nappage','Décoration supplémentaire']),
+    <label key="diet">Indiquez vos besoins alimentaires sans données nominatives<textarea maxLength={800} value={data.dietary} onChange={e=>update('dietary',e.target.value)}/></label>,
+    checks('services',[...extras,'Verrerie','Nappage','Décoration supplémentaire',...(professional?['Facture','Bon de commande','Présentation personnalisée']:[])]),
     <div key="budget" className="fields">{input('budget','Budget en euros, facultatif','number')}{select('budgetUnit','Type de budget',{global:'Global',personne:'Par personne',indéfini:'Non défini'})}{input('inspiration','Ambiance ou lien d’inspiration')}{items.length>0&&<label className="check"><input type="checkbox" checked={share} onChange={e=>setShare(e.target.checked)}/> Joindre mon carnet ({items.length})</label>}</div>,
-    <div key="contact" className="fields">{input('firstName','Prénom','text',true)}{input('lastName','Nom','text',true)}{input('email','E-mail','email',true)}{input('phone','Téléphone','tel')}{data.profile!=='Particulier'&&input('company','Société')}{select('channel','Contact préféré',{email:'E-mail',telephone:'Téléphone'})}<label>Commentaire<textarea maxLength={1000} value={data.message} onChange={e=>update('message',e.target.value)}/></label>{check('marketing','Je souhaite recevoir les actualités de Maison ZH (facultatif)')}</div>,
+    <div key="contact" className="fields">{input('firstName','Prénom','text',true)}{input('lastName','Nom','text',true)}{input('email','E-mail','email',true)}{input('phone','Téléphone','tel')}{data.profile!=='Particulier'&&input('company','Société','text',professional)}{professional&&input('role','Fonction (facultatif)')}{select('channel','Contact préféré',{email:'E-mail',telephone:'Téléphone'})}<label>Commentaire<textarea maxLength={1000} value={data.message} onChange={e=>update('message',e.target.value)}/></label>{check('marketing','Je souhaite recevoir les actualités de Maison ZH (facultatif)')}</div>,
     <div key="review"><dl className="summary">{[
       ['Profil',data.profile],['Projet',[eventTypes[event],data.format].filter(Boolean).join(' · ')],['Logistique',data.logistics],['Date',[data.date,data.alternate,data.flexible?'Flexible':''].filter(Boolean).join(' · ')],
-      ['Lieu',[data.city,data.postal,data.venue,data.setting,data.hours,data.multiDay?'Plusieurs jours':''].filter(Boolean).join(' · ')],['Convives',`${guests} dont ${data.children||0} enfants · ${data.countType}`],['Formule',formulas[formula]?.name||data.formula],['Préférences',data.preferences.join(', ')],['Contraintes',data.dietary],['Services',data.services.join(', ')],['Budget',[data.budget,data.budgetUnit].filter(Boolean).join(' · ')],['Inspirations',[data.inspiration,share?items.map(i=>i.label).join(', '):''].filter(Boolean).join(' · ')],['Coordonnées',[data.firstName,data.lastName,data.email,data.phone,data.company].filter(Boolean).join(' · ')],
+      ['Lieu',[data.city,data.postal,data.venue,data.setting,data.hours,data.multiDay?'Plusieurs jours':''].filter(Boolean).join(' · ')],['Convives',`${guests} dont ${data.children||0} enfants · ${data.countType}`],['Formule',formulas[formula]?.name||data.formula],['Préférences',data.preferences.join(', ')],['Contraintes',data.dietary],['Services',data.services.join(', ')],['Budget',[data.budget,data.budgetUnit].filter(Boolean).join(' · ')],['Inspirations',[data.inspiration,share?items.map(i=>i.label).join(', '):''].filter(Boolean).join(' · ')],['Coordonnées',[data.firstName,data.lastName,data.email,data.phone,data.company,data.role].filter(Boolean).join(' · ')],
     ].filter(([,value])=>value).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>{amount&&<Inclusions/>}<button type="button" className="secondary no-print" onClick={()=>window.print()}>Imprimer le récapitulatif</button></div>,
   ];
   async function submit(e:React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError('');
     if(detailed&&step<11){setStep(step+1);requestAnimationFrame(()=>titleRef.current?.focus());return;}
+    if(audience&&!review){
+      setReview(true);
+      requestAnimationFrame(()=>titleRef.current?.focus());
+      return;
+    }
     setBusy(true);
     try {
-      const response=await fetch('/api/demandes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,kind,adults:Number(data.adults),children:Number(data.children),notebook:share?items.slice(0,30):[]})});
+      const response=await fetch('/api/demandes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,kind,audience,adults:Number(data.adults),children:Number(data.children),notebook:share?items.slice(0,30):[]})});
       const result=await response.json();
       if(!response.ok) throw new Error(result.error||'Impossible d’enregistrer la demande.');
       setDone(result.reference);
@@ -164,11 +219,12 @@ export function RequestForm({kind,initialEvent='',initialFormula='',initialAdult
     } catch(err){setError(err instanceof Error?err.message:'Impossible d’enregistrer la demande.');}
     finally{setBusy(false);}
   }
-  if(done)return <section className="panel" role="status"><h2>Demande enregistrée</h2><p>Référence <strong>{done}</strong></p><p>{availability} {booking}</p><p>Cette version conserve la demande localement. Pour contacter l’équipe, utilisez les coordonnées de Maison ZH.</p><Link href="/contact">Coordonnées de Maison ZH</Link></section>;
-  return <form className="panel request" onSubmit={submit}>{detailed?<><p className="eyebrow">Étape {step+1} sur 12</p><progress value={step+1} max="12" aria-label="Progression"/><h2 ref={titleRef} tabIndex={-1}>{labels[step]}</h2>{groups[step]}</>:<>{[0,1,2,3,4,9,10].map(i=><div key={i}>{groups[i]}</div>)}</>}
+  if(done)return <section className="panel" role="status"><h2>Demande enregistrée</h2><p>Référence <strong>{done}</strong></p><p>{availability} {booking}</p><p>Conservez cette référence pour vos échanges avec l’équipe Maison ZH.</p><Link href="/contact">Coordonnées de Maison ZH</Link></section>;
+  return <form className="panel request" onSubmit={submit}>{detailed?<><p className="eyebrow">Étape {step+1} sur 12</p><progress value={step+1} max="12" aria-label="Progression"/><h2 ref={titleRef} tabIndex={-1}>{labels[step]}</h2>{groups[step]}</>:review?<><h2 ref={titleRef} tabIndex={-1}>Vérifiez votre demande</h2>{groups[11]}</>
+    :<>{(audience?[1,2,3,4,8,9,10]:[0,1,2,3,4,9,10]).map(i=><div key={i}>{groups[i]}</div>)}</>}
     {(!detailed||step>=4)&&amount&&<p aria-live="polite"><strong>Estimation de base · {euros(amount.cents)}</strong><br/>{amount.hypothesis} {estimateNotice}</p>}
-    {(!detailed||step===11)&&<><p>{booking}</p>{check('privacy','J’ai lu les informations de confidentialité et demande à être recontacté au sujet de mon projet.')}<Link href="/politique-de-confidentialite">Politique de confidentialité</Link><label className="trap" aria-hidden="true">Site web<input tabIndex={-1} autoComplete="off" value={data.website} onChange={e=>update('website',e.target.value)}/></label></>}
-    {error&&<p role="alert">{error}</p>}<div className="actions no-print">{detailed&&step>0&&<button type="button" className="secondary" onClick={()=>{setStep(step-1);requestAnimationFrame(()=>titleRef.current?.focus());}}>Retour</button>}<button className="button" disabled={busy}>{busy?'Enregistrement…':detailed&&step<11?'Continuer':'Enregistrer ma demande'} <ArrowUpRight size={17}/></button></div></form>;
+    {(detailed?step===11:!audience||review)&&<><p>{booking}</p>{check('privacy','J’ai lu les informations de confidentialité et demande à être recontacté au sujet de mon projet.')}<Link href="/politique-de-confidentialite">Politique de confidentialité</Link><label className="trap" aria-hidden="true">Site web<input tabIndex={-1} autoComplete="off" value={data.website} onChange={e=>update('website',e.target.value)}/></label></>}
+    {error&&<p role="alert">{error}</p>}<div className="actions no-print">{detailed&&step>0&&<button type="button" className="secondary" onClick={()=>{setStep(step-1);requestAnimationFrame(()=>titleRef.current?.focus());}}>Retour</button>}{review&&<button type="button" className="secondary" onClick={()=>setReview(false)}>Modifier</button>}<button className="button" disabled={busy}>{busy?'Enregistrement…':detailed&&step<11?'Continuer':audience&&!review?'Vérifier ma demande':'Enregistrer ma demande'} <ArrowUpRight size={17}/></button></div></form>;
 }
 export function Concierge() {
   const dialog=useRef<HTMLDialogElement>(null);
@@ -180,5 +236,5 @@ export function Concierge() {
   if(quantity) transfer.set('convives',quantity);
   if(date) transfer.set('date',date);
   function ask(q:string) { if(q.trim()) {setLog(current=>[...current.slice(-6),{q,a:reply(q,current.map(entry=>entry.q))}]);setQuestion('');} }
-  return <><button className="concierge-toggle" type="button" aria-label="Ouvrir la conciergerie Maison ZH" onClick={()=>dialog.current?.showModal()}><MessageCircle size={23}/></button><dialog ref={dialog} className="concierge" aria-labelledby="concierge-title"><div className="dish"><h2 id="concierge-title">Conciergerie Maison ZH</h2><button className="icon-button" aria-label="Fermer" onClick={()=>dialog.current?.close()}><X size={20}/></button></div><p>Bienvenue chez Maison ZH. Je suis votre concierge virtuelle. Je peux vous renseigner sur nos menus, estimer votre réception ou vous accompagner dans la préparation de votre événement.</p><div className="tabs">{[faq[1],faq[4],faq[11]].map(item=><button type="button" key={item.q} onClick={()=>ask(item.q)}>{item.q}</button>)}</div><div role="log" aria-live="polite">{log.map((entry,i)=><div key={i}><strong>{entry.q}</strong><p>{entry.a}</p></div>)}</div><form onSubmit={e=>{e.preventDefault();ask(question);}}><label>Votre question<input maxLength={240} value={question} onChange={e=>setQuestion(e.target.value)} required/></label><button className="button">Poser la question</button></form><div className="tabs">{[['/la-carte','La carte'],['/estimation','Estimer'],['/creer-mon-evenement','Configurer'],['/devis','Devis'],['/contact','Contact humain']].map(([href,name])=><Link className="text-link" href={href} key={href} onClick={()=>dialog.current?.close()}>{name}</Link>)}{transfer.size>0&&<Link className="text-link" href={'/creer-mon-evenement?'+transfer} onClick={()=>dialog.current?.close()}>Reprendre les détails dans le configurateur</Link>}{log.length>0&&<button type="button" onClick={()=>{setLog([]);setQuestion('');}}>Réinitialiser</button>}</div></dialog></>;
+  return <><button className="concierge-toggle" type="button" aria-label="Ouvrir la conciergerie Maison ZH" onClick={()=>dialog.current?.showModal()}><MessageCircle size={23}/></button><dialog ref={dialog} className="concierge" aria-labelledby="concierge-title"><div className="dish"><h2 id="concierge-title">Zahra · Conciergerie Maison ZH</h2><button className="icon-button" aria-label="Fermer" onClick={()=>dialog.current?.close()}><X size={20}/></button></div><p>Bienvenue chez Maison ZH. Je suis Zahra, l’assistante virtuelle de la Maison. Je peux vous renseigner sur nos menus, estimer votre réception ou vous accompagner dans la préparation de votre événement.</p><div className="tabs">{[faq[1],faq[4],faq[11]].map(item=><button type="button" key={item.q} onClick={()=>ask(item.q)}>{item.q}</button>)}</div><div role="log" aria-live="polite">{log.map((entry,i)=><div key={i}><strong>{entry.q}</strong><p>{entry.a}</p></div>)}</div><form onSubmit={e=>{e.preventDefault();ask(question);}}><label>Votre question<input maxLength={240} value={question} onChange={e=>setQuestion(e.target.value)} required/></label><button className="button">Poser la question</button></form><div className="tabs">{[['/la-carte','La carte'],['/estimation','Estimer'],['/creer-mon-evenement','Configurer'],['/devis','Devis'],['/contact','Contact humain']].map(([href,name])=><Link className="text-link" href={href} key={href} onClick={()=>dialog.current?.close()}>{name}</Link>)}{date&&<Link className="text-link" href={'/reservation?'+transfer} onClick={()=>dialog.current?.close()}>Préparer une demande pour cette date</Link>}{transfer.size>0&&<Link className="text-link" href={'/creer-mon-evenement?'+transfer} onClick={()=>dialog.current?.close()}>Reprendre les détails dans le configurateur</Link>}{log.length>0&&<button type="button" onClick={()=>{setLog([]);setQuestion('');}}>Réinitialiser</button>}</div></dialog></>;
 }

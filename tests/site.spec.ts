@@ -150,3 +150,68 @@ test('pages publiques et vues de recette',async({page},info)=>{
   }
   expect(failures).toEqual([]);
 });
+
+test('reel lisible, pause et préférence de mouvement réduit',async({page},info)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const videoRequests:string[]=[];
+  page.on('request',req=>{if(req.url().endsWith('.mp4')) videoRequests.push(req.url());});
+  await page.goto('/');
+  await expect(page.locator('.hero-media video')).toHaveCount(0);
+  expect(videoRequests).toHaveLength(0);
+  await page.getByRole('button',{name:'Lire le reel'}).click();
+  await expect(page.getByRole('button',{name:'Mettre le reel en pause'})).toBeVisible();
+  expect(await page.locator('.hero-media video').evaluate((video:HTMLVideoElement)=>({
+    width:video.videoWidth,height:video.videoHeight,muted:video.muted,playing:!video.paused,
+  }))).toEqual({width:720,height:1280,muted:true,playing:true});
+  if(process.env.MAISON_CAPTURES) await page.locator('.hero').screenshot({path:process.env.MAISON_CAPTURES+'/reel-'+info.project.name+'.png'});
+  await page.getByRole('button',{name:'Mettre le reel en pause'}).click();
+  await expect(page.getByRole('button',{name:'Lire le reel'})).toBeVisible();
+});
+
+test('CTA professionnel et particulier, révision et création de dossiers',async({page,request},info)=>{
+  expect((await request.get('/api/health')).status()).toBe(200);
+  for(const professional of [true,false]){
+    await page.goto(professional?'/entreprises':'/prestations/mariages');
+    await page.getByRole('link',{name:professional?'Demander un devis professionnel':'Imaginer notre réception'}).click();
+    await expect(page.getByRole('heading',{level:1})).toHaveText(professional?'Donnons vie à votre événement professionnel.':'Imaginons votre réception.');
+    const form=page.locator('form.request');
+    if(professional){
+      await form.getByLabel('Société').fill('Maison test');
+      await form.getByLabel('Format professionnel souhaité').selectOption('cocktail');
+    }else{
+      await expect(form.getByLabel('Type d’événement')).toHaveValue('wedding');
+      await expect(form.getByLabel('Société')).toHaveCount(0);
+    }
+    await form.getByLabel('Ville').fill('Paris');
+    await form.getByLabel('Adultes').fill('50');
+    await form.getByLabel('Prénom').fill('Camille');
+    await form.getByLabel('Nom',{exact:true}).fill('Exemple');
+    await form.getByLabel('E-mail',{exact:true}).fill(`contact-${info.project.name}-${Number(professional)}@example.test`);
+    await form.getByRole('button',{name:'Vérifier ma demande'}).click();
+    await expect(form.getByRole('heading',{name:'Vérifiez votre demande'})).toBeVisible();
+    await form.getByRole('button',{name:'Modifier'}).click();
+    await expect(form.getByLabel('Adultes')).toHaveValue('50');
+    await form.getByRole('button',{name:'Vérifier ma demande'}).click();
+    await form.getByLabel(/J’ai lu les informations/).check();
+    const response=page.waitForResponse(resp=>resp.url().endsWith('/api/demandes')&&resp.request().method()==='POST');
+    await form.getByRole('button',{name:'Enregistrer ma demande'}).click();
+    expect((await response).status()).toBe(201);
+    await expect(page.getByRole('heading',{name:'Demande enregistrée'})).toBeVisible();
+  }
+});
+
+test('inspiration annotée et date de réservation transférées',async({page})=>{
+  await page.goto('/realisations');
+  await page.getByRole('button',{name:/Voir en détail · Le buffet fleuri/}).click();
+  const dialog=page.getByRole('dialog',{name:'Le buffet fleuri'});
+  await dialog.getByLabel('Ce qui vous inspire').fill('Fleurs blanches et présentoirs');
+  await dialog.getByRole('link',{name:'Créer une demande avec cette inspiration'}).click();
+  await expect(page.getByLabel('Joindre mon carnet')).toBeChecked();
+  await page.getByRole('button',{name:/Ouvrir la conciergerie/}).click();
+  await page.getByLabel('Votre question').fill('Une réservation pour un mariage le 18 juin 2027 pour 80 invités ?');
+  await page.getByRole('button',{name:'Poser la question'}).click();
+  await page.getByRole('link',{name:'Préparer une demande pour cette date'}).click();
+  await expect(page.getByLabel('Date souhaitée')).toHaveValue('2027-06-18');
+  await expect(page.getByLabel('Type d’événement')).toHaveValue('wedding');
+  await expect(page.getByLabel('Adultes')).toHaveValue('80');
+});

@@ -47,7 +47,6 @@ export function capacityMessage(event: EventType, guests: number) {
 export const estimateNotice = 'Estimation indicative et non contractuelle, sous réserve de validation des tarifs, des suppléments, des frais complémentaires et des caractéristiques de votre événement.';
 export const booking = 'Un acompte sera nécessaire pour confirmer votre réservation, conformément aux modalités du contrat Maison ZH.';
 export const availability = 'Disponibilité à confirmer par Maison ZH.';
-export const halal = 'Une cuisine halal, pensée pour vos réceptions professionnelles et privées.';
 export const euros = (cents: number) => new Intl.NumberFormat('fr-FR', {style:'currency', currency:'EUR', maximumFractionDigits: cents % 100 ? 2 : 0}).format(cents / 100);
 export function estimate(event: EventType, formula: Formula, guests: number, hypothesis: boolean) {
   if (event === 'chef' || !hypothesis || !Number.isSafeInteger(guests) || guests < 1 || guests > 10000 || capacityMessage(event, guests)) return null;

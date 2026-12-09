@@ -18,12 +18,24 @@ export const faq = [
 function fold(text:string) {
   return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
 }
+const months=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
+const writtenDate=new RegExp(String.raw`\b(\d{1,2})(?:er)?\s+(${months.join('|')})\s+(20\d{2})\b`);
+function extractDate(text:string) {
+  const iso=text.match(/\b(20\d{2}-\d{2}-\d{2})\b/)?.[1];
+  const numeric=text.match(/\b(\d{1,2})\/(\d{1,2})\/(20\d{2})\b/);
+  const written=text.match(writtenDate);
+  const parts=numeric?[numeric[3],numeric[2],numeric[1]]:written?[written[3],String(months.indexOf(written[2])+1),written[1]]:undefined;
+  const value=iso||parts?.map(part=>part.padStart(2,'0')).join('-');
+  if(!value) return undefined;
+  const parsed=new Date(value+'T00:00:00Z');
+  return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===value?value:undefined;
+}
 export function eventContext(messages:string[]) {
   const sources=messages.slice(-4).reverse().map(fold);
   const eventFrom = (text:string):EventType|undefined => /mariage|fianc/.test(text)?'wedding':/domicile|chef/.test(text)?'chef':/profe?s?s?ionnel|corporat|entreprise|collaborateur|seminaire/.test(text)?'corporate':undefined;
   const event=sources.map(eventFrom).find(Boolean);
   const quantity=sources.map(text=>text.match(/\b([0-9]{1,5})\s*(?:convive|personne|collaborateur|invite)/)?.[1]).find(Boolean);
-  const date=sources.map(text=>text.match(/\b(20\d{2}-\d{2}-\d{2})\b/)?.[1]).find(Boolean);
+  const date=sources.map(extractDate).find(Boolean);
   return {event,quantity,date};
 }
 export function reply(question: string, context: string[] = []) {
@@ -44,7 +56,7 @@ export function reply(question: string, context: string[] = []) {
   }
   if (/tva|\bttc\b|\bht\b/.test(normalized)) return 'Le régime de TVA reste à confirmer dans le devis Maison ZH.';
   if (/tarif.*enfant|enfant.*tarif/.test(normalized)) return 'Le tarif enfant reste à confirmer. Le simulateur indique son hypothèse de facturation.';
-  if (date && /disponib|reserv|date/.test(normalized)) return `Pour le ${date}, ${availability.toLowerCase()} Une demande ne bloque pas la date.`;
+  if (date && /disponib|reserv|date/.test(normalized)) return `Pour le ${date.split('-').reverse().join('/')}, ${availability.toLowerCase()} Une demande ne bloque pas la date.`;
   const priority = [5,4,3,11,10,6,7,8,2,1,9,0,12];
   const specifics = matchKnowledge(question);
   if (specifics.length) return specifics.map(item=>item.answer).join(' ');

@@ -6,7 +6,8 @@ const cell=(value:unknown)=>{
 };
 export async function GET(request:Request) {
   if(!adminAllowed(request.headers.get('authorization'))) return new Response(null,{status:404});
-  const rows=database().prepare('SELECT reference, created, kind, status, payload FROM requests ORDER BY created DESC').all();
+  const db=await database();
+  const rows=await db.query('SELECT reference, created, kind, status, payload FROM requests ORDER BY created DESC');
   const csv=['Référence,Création,Type,Statut,Société,Email',...rows.map(row=>{
     const data=JSON.parse(String(row.payload));
     return [row.reference,row.created,row.kind,row.status,data.company,data.email].map(cell).join(',');

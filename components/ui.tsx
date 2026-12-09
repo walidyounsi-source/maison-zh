@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { ArrowDownRight, ArrowUpRight, ArrowRight, Camera } from 'lucide-react';
 import { brand } from '../lib/catalog';
 import { founderPhoto, media } from '../lib/content';
+import { HeroMedia } from './hero-media';
 
 export const nav = [['La Maison','/la-maison'],['Entreprises','/entreprises'],['Événements privés','/evenements-prives'],['La Carte','/la-carte'],['Réalisations','/realisations']];
 export function Wordmark() {
@@ -38,11 +39,11 @@ export function FounderPortrait({compact=false}:{compact?:boolean}) {
   );
 }
 export function Hero() {
-  return <section className="hero"><Picture id="dressage" priority/><div className="wrap hero-inner"><p className="eyebrow"><span/> TRAITEUR ÉVÉNEMENTIEL · PARIS</p><h1>L’art de recevoir.<br/><em>La signature du goût.</em></h1><p className="hero-description">Traiteur événementiel pour entreprises et particuliers, à Paris, en Île-de-France et ses alentours.</p><div className="actions"><Button href="/creer-mon-evenement" variant="light">Imaginer mon événement</Button><Link href="/prestations" className="hero-link">Découvrir nos prestations <ArrowDownRight size={17}/></Link></div></div></section>;
+  return <section className="hero"><HeroMedia/><div className="wrap hero-inner"><p className="eyebrow"><span/> TRAITEUR ÉVÉNEMENTIEL · PARIS</p><h1>L’art de recevoir.<br/><em>La signature du goût.</em></h1><p className="hero-description">Traiteur événementiel pour entreprises et particuliers, à Paris, en Île-de-France et ses alentours.</p><div className="actions"><Button href="/creer-mon-evenement" variant="light">Imaginer mon événement</Button><Link href="/prestations" className="hero-link">Découvrir nos prestations <ArrowDownRight size={17}/></Link></div></div></section>;
 }
 export function Intro({label,title,children}:{label?:string,title:string,children?:React.ReactNode}) {
   return <header className="wrap page-intro">{label&&<p className="eyebrow"><span/>{label}</p>}<h1>{title}</h1>{children&&<div className="intro-content">{children}</div>}</header>;
 }
 export function ContactBand() {
-  return <section className="contact-band"><div className="wrap"><h2>Parlons de votre réception.</h2><Button href="/devis" variant="light">Demander un devis</Button></div></section>;
+  return <section className="contact-band"><div className="wrap"><h2>Parlons de votre réception.</h2><Button href="/contact" variant="light">Parlons de votre événement</Button></div></section>;
 }

@@ -7,7 +7,7 @@ import { Header, Footer } from '../components/ui';
 import { Concierge } from '../components/interactive';
 export const metadata: Metadata = {
   title: {default:'Maison ZH — Traiteur événementiel à Paris', template:'%s | Maison ZH'},
-  description:'Traiteur événementiel halal pour entreprises et particuliers à Paris et en Île-de-France. Maison ZH, fondée par Zahra en 2018.',
+  description:'Traiteur événementiel pour entreprises et particuliers à Paris et en Île-de-France. Maison ZH, fondée par Zahra en 2018.',
   robots: {index:false, follow:false},
 };
 export default function Layout({children}:{children:React.ReactNode}) {

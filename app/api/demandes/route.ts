@@ -30,24 +30,24 @@ export async function POST(request:Request) {
   if(!parsed.success) return fail('Vérifiez les coordonnées, le profil, le lieu, les dates et le nombre de convives.',422);
   const {website: _website,...data}=parsed.data;
   try {
-    const db=database();
+    const db=await database();
     const now=Date.now();
     const start=Math.floor(now/600000)*600000;
     const key=createHash('sha256').update(data.email.toLowerCase()+':'+start).digest('hex');
-    db.prepare('DELETE FROM submission_limits WHERE expires <= ?').run(now);
-    const bump=db.prepare('INSERT INTO submission_limits VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count');
-    const global=bump.get('global:'+start,start+600000);
-    const perAddress=bump.get(key,start+600000);
+    await db.query('DELETE FROM submission_limits WHERE expires <= ?', now);
+    const bump='INSERT INTO submission_limits VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=submission_limits.count+1 RETURNING count';
+    const [global]=await db.query(bump,'global:'+start,start+600000);
+    const [perAddress]=await db.query(bump,key,start+600000);
     if(Number(global?.count)>100||Number(perAddress?.count)>5) return fail('Trop de demandes. Réessayez dans quelques minutes.',429);
-    if(data.date&&db.prepare('SELECT date FROM blocked_dates WHERE date=?').get(data.date)) return fail('Cette date est bloquée. Choisissez une autre date ou contactez Maison ZH.',409);
+    if(data.date&&(await db.query('SELECT date FROM blocked_dates WHERE date=?',data.date)).length) return fail('Cette date est bloquée. Choisissez une autre date ou contactez Maison ZH.',409);
     const guests=data.adults+data.children;
     const snapshot={
       version,guests,capacityNote:capacityMessage(data.event,guests),inclusions,extras,
       calculation:Object.hasOwn(formulas,data.formula)?estimate(data.event,data.formula as Formula,guests,true):null,
     };
     const reference='ZH-'+randomUUID().toUpperCase();
-    db.prepare('INSERT INTO requests(reference,created,kind,status,payload,estimate) VALUES(?,?,?,?,?,?)')
-      .run(reference,new Date().toISOString(),data.kind,'Demande reçue',JSON.stringify(data),JSON.stringify(snapshot));
+    await db.query('INSERT INTO requests(reference,created,kind,status,payload,estimate) VALUES(?,?,?,?,?,?)',
+      reference,new Date().toISOString(),data.kind,'Demande reçue',JSON.stringify(data),JSON.stringify(snapshot));
     return NextResponse.json({reference},{status:201,headers:{'Cache-Control':'no-store'}});
   } catch {
     return fail('Enregistrement indisponible. Réessayez ou contactez Maison ZH.',503);

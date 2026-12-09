@@ -23,6 +23,10 @@ Pour les tests sans Chromium système, installer Chromium depuis le runner Playw
 
 L’espace de gestion est désactivé par défaut. Pour le tester en local, définir `MAISON_ADMIN_USER` et un `MAISON_ADMIN_PASSWORD` unique d’au moins vingt caractères dans `.env.local`, redémarrer puis ouvrir `/admin`. L’application ne déclenche aucun email, SMS, message WhatsApp ni paiement.
 
+## Déploiement
+
+[Déployer sur Netlify avec PostgreSQL](docs/DEPLOIEMENT_NETLIFY.md). SQLite reste disponible pour le développement local.
+
 ## Guides
 
 - [Architecture](docs/ARCHITECTURE.md)

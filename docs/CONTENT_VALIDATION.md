@@ -9,6 +9,6 @@ Sources du 9 décembre 2026 transmises dans le brief. Les déclarations récente
 | Provisoire | Deux cartes à 45 € et 55 € par personne, recettes et tarifs issus des cartes jointes, récit éditorial à valider. |
 | À confirmer | Compatibilité, prix définitifs, TVA, menus enfant, choix et composition précise, kit vaisselle à 1,50 € annoncé, supplément agneau, animations, allergènes et justificatifs halal. |
 | À confirmer | Conditions commerciales, acompte chiffré, annulation et remboursement, moyens de paiement, équipe de service, disponibilité, contenus corporate et carte marocaine complète. |
-| À fournir | Logo source, fichier portrait, photos originales avec autorisation, références et avis autorisés, informations juridiques et éventuel canal WhatsApp. |
+| À fournir | Logo source, photos originales avec autorisation, références et avis autorisés, informations juridiques et éventuel canal WhatsApp. |
 
-La mention « vaisselle incluse » figurant sur les anciennes cartes est remplacée par le kit annoncé, dont l’unité et le périmètre restent à confirmer. Les captures Instagram servent à la direction artistique. Les visuels publiés dans cette V1 sont des illustrations générées, pas des réalisations.
+La mention « vaisselle incluse » figurant sur les anciennes cartes est remplacée par le kit annoncé, dont l’unité et le périmètre restent à confirmer. Les captures Instagram servent à la direction artistique. Les visuels d’ambiance sont des illustrations générées. Le portrait de Zahra est issu de la photographie fournie, retouchée avec une IA et optimisée en WebP.

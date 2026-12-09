@@ -73,7 +73,10 @@ footer{padding-top:3rem;background:#efebe4}
 .intro-content{max-width:650px}
 .feature-picture{padding-top:2rem}
 .feature-picture .picture{aspect-ratio:2.5}
-.portrait{width:100%;height:auto}
+.portrait{position:relative;aspect-ratio:3/4;max-width:100%;width:min(100%,36rem);margin:0 auto;background:var(--greige)}
+.portrait-compact{aspect-ratio:5/4}
+.portrait img{object-fit:cover;object-position:center 37%}
+.portrait figcaption{position:absolute;inset:auto 0 0;padding:1.75rem .85rem .55rem;background:linear-gradient(transparent,#171717ab);color:white;font-size:.73rem}
 .reading,.form-wrap{max-width:810px}
 blockquote{font-size:2.4rem;margin-top:1.5rem}
 .lined{padding-left:1.25rem}

@@ -24,6 +24,20 @@ export function Picture({id,priority=false}:{id:string,priority?:boolean}) {
   const asset = media.find(item=>item.id===id) ?? media[0];
   return <figure className={'picture picture-'+asset.id}><Image src={'/media/'+asset.id+'.webp'} alt={asset.alt} fill sizes="(max-width: 760px) 100vw, 65vw" preload={priority}/><figcaption>{asset.caption}</figcaption></figure>;
 }
+export function FounderPortrait({compact=false}:{compact?:boolean}) {
+  if (!brand.portrait) return <Picture id="moroccan"/>;
+  return (
+    <figure className={compact ? 'portrait portrait-compact' : 'portrait'}>
+      <Image
+        src={brand.portrait}
+        alt="Zahra, fondatrice de Maison ZH, prend la parole lors d’une réception"
+        fill
+        sizes="(max-width: 640px) 95vw, (max-width: 1450px) 42vw, 630px"
+      />
+      <figcaption>Zahra, fondatrice de Maison ZH</figcaption>
+    </figure>
+  );
+}
 export function Hero() {
   return <section className="hero"><Picture id="hero" priority/><div className="wrap hero-inner"><p className="eyebrow"><span/> TRAITEUR ÉVÉNEMENTIEL · PARIS</p><h1>L’art de recevoir.<br/><em>La signature du goût.</em></h1><p className="hero-description">Traiteur événementiel pour entreprises et particuliers, à Paris, en Île-de-France et ses alentours.</p><div className="actions"><Button href="/creer-mon-evenement" variant="light">Imaginer mon événement</Button><Link href="/prestations" className="hero-link">Découvrir nos prestations <ArrowDownRight size={17}/></Link></div></div></section>;
 }

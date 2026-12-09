@@ -4,7 +4,7 @@ import { Heart, MessageCircle, X, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import { availability, booking, capacityMessage, estimate, estimateNotice, euros, eventTypes, extras, formulas, inclusions, kit, sides, type EventType, type Formula } from '../lib/catalog';
 import { eventContext, faq, reply } from '../lib/faq';
-import { media } from '../lib/content';
+import { galleryPhotos, galleryVideo, media } from '../lib/content';
 import { Picture } from './ui';
 
 const storageKey = 'maison-zh-carnet';
@@ -31,7 +31,31 @@ export function FavoriteButton({id,label,category}:{id:string,label:string,categ
 }
 export function Gallery() {
   const [filter,setFilter]=useState('Tout');
-  return <><div className="tabs" aria-label="Filtrer la galerie">{['Tout','Entreprises','Réceptions','Gastronomie'].map(f=><button type="button" key={f} aria-pressed={f===filter} onClick={()=>setFilter(f)}>{f}</button>)}</div><div className="gallery">{media.filter(m=>filter==='Tout'||m.category===filter).map(m=><article key={m.id}><Picture id={m.id}/><div className="dish"><h2>{m.label}</h2><FavoriteButton id={m.id} label={m.label} category={m.category}/></div></article>)}</div></>;
+  return <>
+    <div className="tabs" aria-label="Filtrer la galerie">
+      {['Tout','Entreprises','Réceptions','Gastronomie'].map(category=>(
+        <button type="button" key={category} aria-pressed={category===filter} onClick={()=>setFilter(category)}>{category}</button>
+      ))}
+    </div>
+    <div className="gallery">
+      {galleryPhotos.filter(photo=>filter==='Tout'||photo.category===filter).map(photo=>(
+        <article key={photo.id}>
+          <Picture id={photo.id}/>
+          <div className="dish"><h2>{photo.label}</h2><FavoriteButton id={photo.id} label={photo.label} category={photo.category}/></div>
+        </article>
+      ))}
+    </div>
+    {(filter==='Tout'||filter==='Réceptions')&&<section className="gallery-film">
+      <video controls playsInline preload="none" poster={galleryVideo.poster} aria-label={galleryVideo.title} aria-describedby="galerie-film-description" width={720} height={1280}>
+        <source src={galleryVideo.src} type="video/mp4"/>
+        <a href={galleryVideo.src}>Ouvrir la vidéo</a>
+      </video>
+      <div>
+        <h2>{galleryVideo.title}</h2>
+        <p id="galerie-film-description">{galleryVideo.description}</p>
+      </div>
+    </section>}
+  </>;
 }
 export function Notebook() {
   const {items,save}=useFavorites();

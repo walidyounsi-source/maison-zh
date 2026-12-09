@@ -2,9 +2,9 @@
 
 ## Contenus et visuels
 
-Placer le fichier officiel dans `public/media/brand/` et adapter `brand.logo` dans `lib/catalog.ts`. Contrôler le cadrage du logo et sa signature dans le header et le footer. Placer un portrait autorisé dans `public/media/founder/` et renseigner `brand.portrait` avec son URL locale. La page La Maison affiche alors le portrait. Modifier le récit et la frise dans `lib/content.ts`.
+Placer le fichier officiel dans `public/media/brand/` et adapter `brand.logo` dans `lib/catalog.ts`. Contrôler le cadrage du logo et sa signature dans le header et le footer. Placer un portrait autorisé dans `public/media/founder/` et renseigner `portrait` dans `lib/media-manifest.json` avec son URL locale. La page La Maison affiche alors le portrait. Modifier le récit et la frise dans `lib/content.ts`.
 
-Le manifeste dans ce même fichier documente les illustrations. Remplacer les WebP de `public/media/` et mettre à jour le texte alternatif, la légende, la source, l’autorisation et le statut. Utiliser uniquement des photos autorisées pour présenter de véritables réalisations.
+Le [guide médias](MEDIA_MANAGEMENT.md) documente la sélection et les transformations. Remplacer les WebP de `public/media/` et mettre à jour le texte alternatif, la légende, la source, l’autorisation et le statut. Utiliser uniquement des photos autorisées pour présenter de véritables réalisations.
 
 ## Gestion et suite
 

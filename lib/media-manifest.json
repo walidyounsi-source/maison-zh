@@ -1,0 +1,266 @@
+{
+  "photos": [
+    {
+      "id": "dressage",
+      "label": "L’art du dressage",
+      "category": "Gastronomie",
+      "alt": "Une main dépose des éclats sur des assiettes noires alignées",
+      "caption": "Finition à l’assiette",
+      "usage": "Accueil, galerie",
+      "position": "50% 59%",
+      "src": "/media/hero/dressage.webp",
+      "original": "maison-zh/references:/photos-instagram:/Capture d’écran 2026-12-09 à 18.06.37.png",
+      "originalDimensions": [
+        1476,
+        1300
+      ],
+      "dimensions": [
+        1468,
+        1292
+      ],
+      "bytes": 89126,
+      "source": "Capture Instagram fournie par Maison ZH",
+      "authorization": "À confirmer avant publication",
+      "edits": "Recadrage périphérique de 4 px et compression WebP, sans agrandissement."
+    },
+    {
+      "id": "pieces-cocktail",
+      "label": "Le cocktail",
+      "category": "Entreprises",
+      "alt": "Plateau de mini-burgers, verrines et pièces cocktail",
+      "caption": "Pièces cocktail Maison ZH",
+      "usage": "Accueil, entreprises, galerie",
+      "position": "50% 56%",
+      "src": "/media/receptions/pieces-cocktail.webp",
+      "original": "maison-zh/references:/photos-instagram:/Capture d’écran 2026-12-09 à 18.05.32.png",
+      "originalDimensions": [
+        1274,
+        1284
+      ],
+      "dimensions": [
+        1240,
+        1250
+      ],
+      "bytes": 203958,
+      "source": "Capture Instagram fournie par Maison ZH",
+      "authorization": "À confirmer avant publication",
+      "edits": "Recadrage périphérique de 4 px et compression WebP, sans agrandissement."
+    },
+    {
+      "id": "buffet-fleuri",
+      "label": "Le buffet fleuri",
+      "category": "Réceptions",
+      "alt": "Buffet de réception avec des fleurs blanches et des pièces salées",
+      "caption": "Buffet fleuri Maison ZH",
+      "usage": "Accueil, événements privés, galerie",
+      "position": "50% 50%",
+      "src": "/media/receptions/buffet-fleuri.webp",
+      "original": "maison-zh/references:/photos-instagram:/Capture d’écran 2026-12-09 à 18.12.02.png",
+      "originalDimensions": [
+        724,
+        900
+      ],
+      "dimensions": [
+        716,
+        892
+      ],
+      "bytes": 125344,
+      "source": "Capture Instagram fournie par Maison ZH",
+      "authorization": "À confirmer avant publication",
+      "edits": "Recadrage périphérique de 4 px et compression WebP, sans agrandissement."
+    },
+    {
+      "id": "cadre-gourmand",
+      "label": "Le cadre gourmand",
+      "category": "Réceptions",
+      "alt": "Pâtisseries présentées dans un cadre doré signé Maison ZH",
+      "caption": "Présentation de pâtisseries",
+      "usage": "Mariages, galerie",
+      "position": "50% 53%",
+      "src": "/media/receptions/cadre-gourmand.webp",
+      "original": "maison-zh/references:/photos-instagram:/Capture d’écran 2026-12-09 à 18.06.23.png",
+      "originalDimensions": [
+        1244,
+        1270
+      ],
+      "dimensions": [
+        1200,
+        1225
+      ],
+      "bytes": 312908,
+      "source": "Capture Instagram fournie par Maison ZH",
+      "authorization": "À confirmer avant publication",
+      "edits": "Recadrage périphérique de 4 px et compression WebP, sans agrandissement."
+    },
+    {
+      "id": "geste-en-cuisine",
+      "label": "Les gestes en cuisine",
+      "category": "Gastronomie",
+      "alt": "Une personne en tablier Maison ZH casse un œuf dans un saladier",
+      "caption": "En cuisine chez Maison ZH",
+      "usage": "Chef à domicile, galerie",
+      "position": "50% 60%",
+      "src": "/media/gastronomie/geste-en-cuisine.webp",
+      "original": "maison-zh/references:/photos-instagram:/Capture d’écran 2026-12-09 à 18.07.49.png",
+      "originalDimensions": [
+        692,
+        1212
+      ],
+      "dimensions": [
+        684,
+        1204
+      ],
+      "bytes": 39100,
+      "source": "Capture Instagram fournie par Maison ZH",
+      "authorization": "À confirmer avant publication",
+      "edits": "Recadrage périphérique de 4 px et compression WebP, sans agrandissement."
+    },
+    {
+      "id": "brunch",
+      "label": "Le brunch",
+      "category": "Gastronomie",
+      "alt": "Brunch composé de viennoiseries, de fruits rouges et de jus",
+      "caption": "Brunch Maison ZH",
+      "usage": "La Maison, galerie",
+      "position": "50% 51%",
+      "src": "/media/gastronomie/brunch.webp",
+      "original": "maison-zh/references:/photos-instagram:/Capture d’écran 2026-12-09 à 18.04.21.png",
+      "originalDimensions": [
+        1302,
+        1300
+      ],
+      "dimensions": [
+        1240,
+        1238
+      ],
+      "bytes": 301782,
+      "source": "Capture Instagram fournie par Maison ZH",
+      "authorization": "À confirmer avant publication",
+      "edits": "Recadrage périphérique de 4 px et compression WebP, sans agrandissement."
+    },
+    {
+      "id": "table-sucree",
+      "label": "La table sucrée",
+      "category": "Gastronomie",
+      "alt": "Fraises, pâtisseries et mignardises présentées sur une table sucrée",
+      "caption": "Détail d’une table sucrée",
+      "usage": "La Carte, galerie",
+      "position": "50% 51%",
+      "src": "/media/gastronomie/table-sucree.webp",
+      "original": "maison-zh/references:/photos-instagram:/Capture d’écran 2026-12-09 à 18.05.52.png",
+      "originalDimensions": [
+        1264,
+        1272
+      ],
+      "dimensions": [
+        1200,
+        1208
+      ],
+      "bytes": 378028,
+      "source": "Capture Instagram fournie par Maison ZH",
+      "authorization": "À confirmer avant publication",
+      "edits": "Recadrage périphérique de 4 px et compression WebP, sans agrandissement."
+    },
+    {
+      "id": "equipe-buffet",
+      "label": "L’équipe en réception",
+      "category": "Réceptions",
+      "alt": "Deux membres de l’équipe, visages floutés, derrière un buffet dressé",
+      "caption": "L’équipe Maison ZH et son buffet",
+      "usage": "Entreprises, galerie",
+      "position": "50% 60%",
+      "src": "/media/receptions/equipe-buffet.webp",
+      "original": "maison-zh/references:/photos-instagram:/Capture d’écran 2026-12-09 à 18.11.05.png",
+      "originalDimensions": [
+        690,
+        860
+      ],
+      "dimensions": [
+        682,
+        852
+      ],
+      "bytes": 99120,
+      "source": "Capture Instagram fournie par Maison ZH",
+      "authorization": "À confirmer avant publication",
+      "edits": "Recadrage périphérique de 4 px et compression WebP, sans agrandissement."
+    },
+    {
+      "id": "noel-confiseries",
+      "label": "Les fêtes en couleur",
+      "category": "Réceptions",
+      "alt": "Confiseries de Noël rouges et vertes devant des branches de sapin",
+      "caption": "Collection de fêtes Maison ZH",
+      "usage": "Galerie",
+      "position": "50% 48%",
+      "src": "/media/receptions/noel-confiseries.webp",
+      "original": "maison-zh/references:/photos-instagram:/Capture d’écran 2026-12-09 à 18.01.30.png",
+      "originalDimensions": [
+        1286,
+        1270
+      ],
+      "dimensions": [
+        1200,
+        1185
+      ],
+      "bytes": 174288,
+      "source": "Capture Instagram fournie par Maison ZH",
+      "authorization": "À confirmer avant publication",
+      "edits": "Recadrage périphérique de 4 px et compression WebP, sans agrandissement."
+    }
+  ],
+  "logo": {
+    "original": "maison-zh/references:/logo:/Maison ZH logo.jpg",
+    "src": "/media/brand/maison-zh.webp",
+    "originalDimensions": [
+      1080,
+      1080
+    ],
+    "dimensions": [
+      1080,
+      388
+    ],
+    "source": "Maison ZH",
+    "authorization": "Logo fourni pour intégration",
+    "edits": "Marges verticales recadrées et WebP sans perte."
+  },
+  "portrait": {
+    "original": "maison-zh/references:/portrait-zahra:/Photo fondatrice.jpeg",
+    "src": "/media/founder/zahra-original-retouche.webp",
+    "originalDimensions": [
+      1200,
+      1600
+    ],
+    "dimensions": [
+      1200,
+      1600
+    ],
+    "bytes": 197584,
+    "source": "Photo originale fournie par Maison ZH",
+    "authorization": "Portrait fourni pour intégration",
+    "alt": "Zahra, fondatrice de Maison ZH, prend la parole lors d’une réception",
+    "caption": "Zahra, fondatrice de Maison ZH",
+    "edits": "Luminosité +7 %, saturation −9 %, conversion WebP. Visage, robe et scène préservés."
+  },
+  "video": {
+    "original": "maison-zh/references:/videos-instagram:/Bonsoir à tous, NEW REELS SPÉCIAL NOËL 🎄  Retrouvez toutes les informations concernant la co.mp4",
+    "src": "/media/video/noel-a-paris.mp4",
+    "originalDimensions": [
+      720,
+      1280
+    ],
+    "dimensions": [
+      720,
+      1280
+    ],
+    "bytes": 3970201,
+    "source": "Reel Instagram fourni par Maison ZH",
+    "authorization": "À confirmer avant publication",
+    "poster": "/media/video/noel-a-paris-poster.webp",
+    "posterBytes": 89964,
+    "title": "Une table de Noël à Paris",
+    "description": "Terrasse parisienne, table de Noël, bouchées cocktail et desserts de fête, sans son.",
+    "edits": "Recodage H.264, sans piste audio, fast start. Ratio 9:16 et cadence source conservés. Poster extrait à 6,5 s.",
+    "originalBytes": 4823234,
+    "duration": 20.2
+  }
+}

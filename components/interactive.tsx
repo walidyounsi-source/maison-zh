@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Heart, MessageCircle, X, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import { availability, booking, capacityMessage, estimate, estimateNotice, euros, eventTypes, extras, formulas, inclusions, kit, sides, type EventType, type Formula } from '../lib/catalog';
-import { faq, reply } from '../lib/faq';
+import { eventContext, faq, reply } from '../lib/faq';
 import { media } from '../lib/content';
 import { Picture } from './ui';
 
@@ -62,9 +62,9 @@ export function Estimator({initial='plat-central'}:{initial?:Formula}) {
 }
 const empty = {profile:'', event:'', date:'', alternate:'', flexible:false, hours:'', city:'', postal:'', venue:'', setting:'', multiDay:false, adults:'', children:'0', countType:'estimatif', format:'', logistics:'', formula:'', preferences:[] as string[], dietary:'', services:[] as string[], budget:'', budgetUnit:'', inspiration:'', firstName:'', lastName:'', email:'', phone:'', company:'', channel:'', message:'', marketing:false, privacy:false, website:''};
 const labels=['Profil','Type d’événement','Date et lieu','Convives','Formule','Préférences gastronomiques','Inclusions','Contraintes alimentaires','Services complémentaires','Budget et inspiration','Coordonnées','Récapitulatif'];
-export function RequestForm({kind,initialEvent='',initialFormula='',attach=false}:{kind:'devis'|'reservation'|'detailed',initialEvent?:string,initialFormula?:string,attach?:boolean}) {
+export function RequestForm({kind,initialEvent='',initialFormula='',initialAdults='',initialDate='',attach=false}:{kind:'devis'|'reservation'|'detailed',initialEvent?:string,initialFormula?:string,initialAdults?:string,initialDate?:string,attach?:boolean}) {
   const detailed=kind==='detailed';
-  const [data,setData]=useState({...empty,profile:initialEvent==='corporate'?'Entreprise':'',event:initialEvent,formula:initialFormula});
+  const [data,setData]=useState({...empty,profile:initialEvent==='corporate'?'Entreprise':'',event:initialEvent,formula:initialFormula,adults:initialAdults,date:initialDate});
   const [step,setStep]=useState(0);
   const [error,setError]=useState('');
   const [done,setDone]=useState('');
@@ -77,10 +77,10 @@ export function RequestForm({kind,initialEvent='',initialFormula='',attach=false
     if (!detailed) return;
     try {
       const draft=JSON.parse(localStorage.getItem('maison-zh-draft')||'null');
-      if(draft) setData(current=>({...current,...draft}));
+      if(draft) setData(current=>({...current,...draft,...(initialEvent?{event:initialEvent,profile:current.profile}:{}),...(initialFormula?{formula:initialFormula}:{}),...(initialAdults?{adults:initialAdults}:{}),...(initialDate?{date:initialDate}:{})}));
     } catch {}
     setLoaded(true);
-  },[detailed]);
+  },[detailed,initialEvent,initialFormula,initialAdults,initialDate]);
   useEffect(()=>{
     if(detailed&&loaded&&!done) {
       const {profile,event,date,alternate,flexible,adults,children,formula,preferences,services}=data;
@@ -150,6 +150,11 @@ export function Concierge() {
   const dialog=useRef<HTMLDialogElement>(null);
   const [question,setQuestion]=useState('');
   const [log,setLog]=useState<{q:string,a:string}[]>([]);
+  const {event,quantity,date}=eventContext(log.map(entry=>entry.q));
+  const transfer=new URLSearchParams();
+  if(event) transfer.set('event',event);
+  if(quantity) transfer.set('convives',quantity);
+  if(date) transfer.set('date',date);
   function ask(q:string) { if(q.trim()) {setLog(current=>[...current.slice(-6),{q,a:reply(q,current.map(entry=>entry.q))}]);setQuestion('');} }
-  return <><button className="concierge-toggle" type="button" aria-label="Ouvrir la conciergerie Maison ZH" onClick={()=>dialog.current?.showModal()}><MessageCircle size={23}/></button><dialog ref={dialog} className="concierge" aria-labelledby="concierge-title"><div className="dish"><h2 id="concierge-title">Conciergerie Maison ZH</h2><button className="icon-button" aria-label="Fermer" onClick={()=>dialog.current?.close()}><X size={20}/></button></div><p>Bienvenue chez Maison ZH. Je suis votre concierge virtuelle. Je peux vous renseigner sur nos menus, estimer votre réception ou vous accompagner dans la préparation de votre événement.</p><div className="tabs">{[faq[1],faq[4],faq[11]].map(item=><button type="button" key={item.q} onClick={()=>ask(item.q)}>{item.q}</button>)}</div><div role="log" aria-live="polite">{log.map((entry,i)=><div key={i}><strong>{entry.q}</strong><p>{entry.a}</p></div>)}</div><form onSubmit={e=>{e.preventDefault();ask(question);}}><label>Votre question<input maxLength={240} value={question} onChange={e=>setQuestion(e.target.value)} required/></label><button className="button">Poser la question</button></form><div className="tabs">{[['/la-carte','La carte'],['/estimation','Estimer'],['/creer-mon-evenement','Configurer'],['/devis','Devis'],['/contact','Contact humain']].map(([href,name])=><Link className="text-link" href={href} key={href} onClick={()=>dialog.current?.close()}>{name}</Link>)}{log.length>0&&<button type="button" onClick={()=>{setLog([]);setQuestion('');}}>Réinitialiser</button>}</div></dialog></>;
+  return <><button className="concierge-toggle" type="button" aria-label="Ouvrir la conciergerie Maison ZH" onClick={()=>dialog.current?.showModal()}><MessageCircle size={23}/></button><dialog ref={dialog} className="concierge" aria-labelledby="concierge-title"><div className="dish"><h2 id="concierge-title">Conciergerie Maison ZH</h2><button className="icon-button" aria-label="Fermer" onClick={()=>dialog.current?.close()}><X size={20}/></button></div><p>Bienvenue chez Maison ZH. Je suis votre concierge virtuelle. Je peux vous renseigner sur nos menus, estimer votre réception ou vous accompagner dans la préparation de votre événement.</p><div className="tabs">{[faq[1],faq[4],faq[11]].map(item=><button type="button" key={item.q} onClick={()=>ask(item.q)}>{item.q}</button>)}</div><div role="log" aria-live="polite">{log.map((entry,i)=><div key={i}><strong>{entry.q}</strong><p>{entry.a}</p></div>)}</div><form onSubmit={e=>{e.preventDefault();ask(question);}}><label>Votre question<input maxLength={240} value={question} onChange={e=>setQuestion(e.target.value)} required/></label><button className="button">Poser la question</button></form><div className="tabs">{[['/la-carte','La carte'],['/estimation','Estimer'],['/creer-mon-evenement','Configurer'],['/devis','Devis'],['/contact','Contact humain']].map(([href,name])=><Link className="text-link" href={href} key={href} onClick={()=>dialog.current?.close()}>{name}</Link>)}{transfer.size>0&&<Link className="text-link" href={'/creer-mon-evenement?'+transfer} onClick={()=>dialog.current?.close()}>Reprendre les détails dans le configurateur</Link>}{log.length>0&&<button type="button" onClick={()=>{setLog([]);setQuestion('');}}>Réinitialiser</button>}</div></dialog></>;
 }

@@ -13,3 +13,5 @@ La suite vérifie les prix de référence et les limites de capacité, le rendu 
 L’archive de recette contient les captures desktop et mobile de l’accueil, de La Maison avec la frise, des quatre parcours de prestations, de la carte avec comparateur, du simulateur, du configurateur, du récapitulatif, de la réservation, de la galerie, du carnet et de la gestion. Les captures de navigation ouverte et de conciergerie sont mobiles. La section de portrait est représentée avec son visuel d’ambiance temporaire.
 
 Les résultats portent sur Chromium et les jeux de données fictifs de la suite. Ils ne constituent pas une certification d’accessibilité ni une validation des exigences de production.
+
+Résultat final dans le Cloud. Build de production et typage réussis. Les 14 tests ont réussi, sept par profil. L’espace de gestion répond 404 avec la configuration par défaut. Les vues principales ont aussi été inspectées à partir des captures.

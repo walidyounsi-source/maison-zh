@@ -1,4 +1,6 @@
 import { test, expect, devices } from '@playwright/test';
+import { knowledge } from '../lib/knowledge';
+import { reply } from '../lib/faq';
 import { capacityMessage, estimate, type Formula } from '../lib/catalog';
 
 test('capacités et prix déterministes',()=>{
@@ -15,6 +17,14 @@ test('capacités et prix déterministes',()=>{
   expect(estimate('chef','plat-central',10,true)).toBeNull();
   expect(estimate('wedding','a-l-assiette',301,true)).toBeNull();
   expect(estimate('corporate','a-l-assiette',50,false)).toBeNull();
+});
+test('base de connaissances et réponses contextualisées',()=>{
+  expect(new Set(knowledge.map(item=>item.id)).size).toBe(knowledge.length);
+  expect(knowledge.length).toBeGreaterThanOrEqual(150);
+  expect(reply('Prévoyez-vous un bon de commande ?')).toContain('procédure');
+  expect(reply('Proposez-vous une pavlova aux fruits rouges ?')).toContain('carte provisoire');
+  expect(reply('Combien pour 100 personnes ?', ['Nous organisons un cocktail professionnel'])).toContain('4');
+  expect(reply('Nous sommes 520 invités', ['Nous organisons un événement professionnel'])).toContain('500');
 });
 test('accueil, navigation, galerie et carnet',async({page},info)=>{
   await page.goto('/');

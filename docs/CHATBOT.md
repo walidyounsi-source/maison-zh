@@ -1,7 +1,9 @@
 # Conciergerie Maison ZH
 
-Le chatbot est local et déterministe. `lib/faq.ts` contient les questions, rapprochements, réponses et replis. Il réutilise le catalogue et le calcul tarifaire pour certaines demandes chiffrées. La conversation n’est pas envoyée à un service ni stockée en base.
+Le chatbot est local et déterministe. `lib/knowledge.ts` porte une base structurée par catégorie, avec identifiants, expressions, réponses, références, sources, statuts, dates et actions. Les entrées concernant les plats sont tirées du catalogue. `lib/faq.ts` porte les amorces, les règles de priorité, le contexte et les réponses de repli.
 
-L’interface propose des questions d’amorce, la réinitialisation et des liens vers la carte, l’estimation, le configurateur, le devis et le contact. Les demandes d’allergie sont dirigées vers une validation humaine. Aucun accès aux dossiers prospects, aucune confirmation de date ni action contractuelle.
+Le moteur normalise les accents et utilise des variantes françaises pour identifier les sujets. Il reprend le profil d’événement, les quantités exprimées en chiffres et les dates au format ISO dans les échanges récents. L’utilisateur peut choisir de transmettre ces détails à son configurateur. Les questions chiffrées compatibles réutilisent le moteur d’estimation.
 
-La base livrée couvre treize questions canoniques et des règles pour les tarifs enfant, la TVA, les quantités et certaines relances. Le corpus de 150 intentions, la qualification complète et le transfert conversationnel vers un dossier restent à développer. Faire valider les réponses liées aux justificatifs, tarifs, allergènes, délais, annulation et conditions avant toute publication.
+Aucune conversation n’est envoyée à un service ni stockée en base. Les demandes d’allergie sont dirigées vers une validation humaine. Aucun accès aux dossiers prospects, aucune confirmation de date ni action contractuelle. Les entrées au statut `pending` constituent la liste des sujets à faire valider par Zahra.
+
+La correction orthographique générale, les dates en langage naturel, la qualification progressive étendue et un éventuel fournisseur LLM restent des évolutions possibles.

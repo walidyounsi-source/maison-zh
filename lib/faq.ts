@@ -1,3 +1,4 @@
+import { matchKnowledge } from './knowledge';
 import { availability, booking, brand, capacityMessage, estimate, euros, formulas, inclusions, kit, estimateNotice, type EventType } from './catalog';
 export const faq = [
   {q:'Qui a créé Maison ZH ?', keys:/zahra|fondat|cré[ée]|2018|histoire|origine/, a:'Zahra a fondé Maison ZH en 2018 dans une cuisine aménagée dans le garage familial. Son père, restaurateur, est sa principale inspiration.'},
@@ -14,15 +15,22 @@ export const faq = [
   {q:'Puis-je vérifier une date ?', keys:/date|disponib|samedi|demain|week-end|libre/, a:availability + ' Une demande ne bloque pas la date.'},
   {q:'Comment joindre Maison ZH ?', keys:/contact|téléphone|email|insta|bonjour|whatsapp/, a:`Vous pouvez appeler le ${brand.phone} ou écrire à ${brand.email}. Maison ZH intervient en Île-de-France et alentours.`},
 ];
+function fold(text:string) {
+  return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+}
+export function eventContext(messages:string[]) {
+  const sources=messages.slice(-4).reverse().map(fold);
+  const eventFrom = (text:string):EventType|undefined => /mariage|fianc/.test(text)?'wedding':/domicile|chef/.test(text)?'chef':/profe?s?s?ionnel|corporat|entreprise|collaborateur|seminaire/.test(text)?'corporate':undefined;
+  const event=sources.map(eventFrom).find(Boolean);
+  const quantity=sources.map(text=>text.match(/\b([0-9]{1,5})\s*(?:convive|personne|collaborateur|invite)/)?.[1]).find(Boolean);
+  const date=sources.map(text=>text.match(/\b(20\d{2}-\d{2}-\d{2})\b/)?.[1]).find(Boolean);
+  return {event,quantity,date};
+}
 export function reply(question: string, context: string[] = []) {
   const relevant = faq.find(item => item.q === question);
   if (relevant) return relevant.a;
-  const normalize = (text:string) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
-  const normalized = normalize(question);
-  const eventFrom = (text:string):EventType|undefined => /mariage|fianc/.test(text)?'wedding':/domicile|chef/.test(text)?'chef':/profe?s?s?ionnel|corporat|entreprise|collaborateur|seminaire/.test(text)?'corporate':undefined;
-  const previous = normalize(context.slice(-3).join(' '));
-  const event = eventFrom(normalized) || eventFrom(previous);
-  const quantity = normalized.match(/\b([0-9]{1,5})\s*(?:convive|personne|collaborateur|invite)/)?.[1];
+  const normalized = fold(question);
+  const {event,quantity,date}=eventContext([...context,question]);
   if (/allerg|gluten|intoler|lactose/.test(normalized)) return faq[5].a;
   if (quantity && event) {
     const note = capacityMessage(event, Number(quantity));
@@ -36,8 +44,11 @@ export function reply(question: string, context: string[] = []) {
   }
   if (/tva|\bttc\b|\bht\b/.test(normalized)) return 'Le régime de TVA reste à confirmer dans le devis Maison ZH.';
   if (/tarif.*enfant|enfant.*tarif/.test(normalized)) return 'Le tarif enfant reste à confirmer. Le simulateur indique son hypothèse de facturation.';
+  if (date && /disponib|reserv|date/.test(normalized)) return `Pour le ${date}, ${availability.toLowerCase()} Une demande ne bloque pas la date.`;
   const priority = [5,4,3,11,10,6,7,8,2,1,9,0,12];
-  const matches = priority.map(i => faq[i]).filter(item => item.keys.test(question.toLowerCase()) || new RegExp(normalize(item.keys.source)).test(normalized));
+  const specifics = matchKnowledge(question);
+  if (specifics.length) return specifics.map(item=>item.answer).join(' ');
+  const matches = priority.map(i => faq[i]).filter(item => item.keys.test(question.toLowerCase()) || new RegExp(fold(item.keys.source)).test(normalized));
   return (matches.slice(0,2).map(item=>item.a).join(' ') || undefined) ??
     'Pour cette question, l’équipe Maison ZH pourra vous renseigner. Vous pouvez aussi commencer une demande de devis.';
 }

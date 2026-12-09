@@ -1,0 +1,21 @@
+export const story = [
+  'Tout commence en 2018, mais la passion de Zahra pour la cuisine remonte à bien plus loin.',
+  'Issue d’une famille de restaurateurs, elle grandit dans un univers où la gastronomie, la générosité et l’art de recevoir occupent une place essentielle. Son père, à la tête d’un restaurant marocain géré en famille, devient sa plus grande source d’inspiration.',
+  'Dans une cuisine aménagée au sein du garage de ses parents, Zahra donne naissance à Maison ZH. Elle partage ses premières créations sur les réseaux sociaux. Le bouche-à-oreille fait son œuvre et les premières réceptions se multiplient.',
+  'Avec le Brunch des influenceurs, Zahra explore de nouveaux formats de réception. Elle structure ensuite son entreprise, s’entoure d’une équipe et développe son expertise auprès d’une clientèle professionnelle.',
+  'Aujourd’hui, Maison ZH accompagne entreprises et particuliers avec son équipe et son réseau de partenaires événementiels.',
+];
+export const timeline = ['La transmission familiale', '2018 · La naissance de Maison ZH', 'Les premières réceptions', 'Le Brunch des influenceurs', 'Une équipe et un réseau', 'Aujourd’hui · Entreprises et particuliers'];
+export const services = {
+  entreprises: { title: 'Recevoir au nom de votre entreprise.', label: 'Entreprises', image: 'corporate', description: 'Cocktails, lancements, séminaires et réceptions d’entreprise en Île-de-France. Maison ZH vous accompagne jusqu’à 500 convives.', event: 'corporate', details: ['Cocktails et lancements', 'Séminaires et repas d’équipe', 'Buffets et réceptions professionnelles'] },
+  'evenements-prives': { title: 'Les moments qui se partagent.', label: 'Événements privés', image: 'private', description: 'De la table en famille aux grandes célébrations, une réception pensée autour de ceux que vous rassemblez.', event: 'private', details: ['Mariages et fiançailles', 'Anniversaires et réceptions privées', 'Chef à domicile'] },
+  'prestations/mariages': { title: 'Une table à votre image.', label: 'Mariages & fiançailles', image: 'private', description: 'Maison ZH accompagne mariages, fiançailles et réceptions similaires jusqu’à 300 convives.', event: 'wedding', details: ['Cocktail de bienvenue', 'Plat central ou à l’assiette, selon votre projet', 'Une réception à composer ensemble'] },
+  'prestations/chef-a-domicile': { title: 'Le plaisir de recevoir chez soi.', label: 'Chef à domicile', image: 'moroccan', description: 'Une expérience gastronomique à domicile, à partir de 10 convives et sur devis.', event: 'chef', details: ['Un menu à définir ensemble', 'Cuisine halal', 'Organisation selon le lieu et la réception'] },
+  'prestations/gastronomie-marocaine': { title: 'Le Maroc, de table en table.', label: 'Gastronomie marocaine', image: 'moroccan', description: 'Du restaurant familial aux tables de Maison ZH, un héritage vivant. La maison dispose d’une carte marocaine à découvrir avec l’équipe.', event: 'private', details: ['Pastillas', 'Tajine de veau aux pruneaux', 'Salades marocaines et briwates'] },
+} as const;
+export const media = [
+  { id: 'hero', label: 'L’art de recevoir', category: 'Réceptions', alt: 'Table de réception ensoleillée, nappage ivoire et pièces cocktail', caption: 'Image d’ambiance générée', source: 'ImageGen', authorization: 'illustration', status: 'provisional' },
+  { id: 'corporate', label: 'Le cocktail', category: 'Entreprises', alt: 'Pièces cocktail dressées pour une réception', caption: 'Image d’ambiance générée', source: 'ImageGen', authorization: 'illustration', status: 'provisional' },
+  { id: 'private', label: 'La table de fête', category: 'Réceptions', alt: 'Table de réception privée aux fleurs blanches', caption: 'Image d’ambiance générée', source: 'ImageGen', authorization: 'illustration', status: 'provisional' },
+  { id: 'moroccan', label: 'Les saveurs marocaines', category: 'Gastronomie', alt: 'Table avec pastilla et vaisselle artisanale', caption: 'Image d’ambiance générée', source: 'ImageGen', authorization: 'illustration', status: 'provisional' },
+];

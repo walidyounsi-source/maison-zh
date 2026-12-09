@@ -1,0 +1,142 @@
+import { test, expect, devices } from '@playwright/test';
+import { capacityMessage, estimate, type Formula } from '../lib/catalog';
+
+test('capacités et prix déterministes',()=>{
+  for(const [event,min,max] of [['corporate',1,500],['wedding',1,300],['chef',10,null],['private',1,null]] as const) {
+    expect(capacityMessage(event,min)).toBe('');
+    if(max){expect(capacityMessage(event,max)).toBe('');expect(capacityMessage(event,max+1)).toContain(String(max));}
+  }
+  expect(capacityMessage('chef',9)).toContain('10');
+  expect(capacityMessage('private',600)).toBe('');
+  for(const [guests,central,plate] of [[20,900,1100],[50,2250,2750],[100,4500,5500],[150,6750,8250],[200,9000,11000]]) {
+    for(const [formula,value] of [['plat-central',central],['a-l-assiette',plate]] as [Formula,number][])
+      expect(estimate('corporate',formula,guests,true)?.cents).toBe(value*100);
+  }
+  expect(estimate('chef','plat-central',10,true)).toBeNull();
+  expect(estimate('wedding','a-l-assiette',301,true)).toBeNull();
+  expect(estimate('corporate','a-l-assiette',50,false)).toBeNull();
+});
+test('accueil, navigation, galerie et carnet',async({page},info)=>{
+  await page.goto('/');
+  await expect(page.getByRole('heading',{name:/L’art de recevoir/})).toBeVisible();
+  expect(await page.locator('main img').first().evaluate((img:HTMLImageElement)=>img.complete && img.naturalWidth>0)).toBe(true);
+  await page.evaluate(()=>document.fonts.ready);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+  if(process.env.MAISON_CAPTURES) await page.screenshot({path:process.env.MAISON_CAPTURES+'/accueil-'+info.project.name+'.png',fullPage:true});
+  if(info.project.name==='mobile')await page.getByText('Menu',{exact:true}).click();
+  await page.getByRole('navigation',{name:info.project.name==='mobile'?'Navigation mobile':'Navigation principale'}).getByRole('link',{name:'Réalisations'}).click();
+  await page.getByRole('button',{name:'Entreprises',exact:true}).click();
+  await page.getByRole('button',{name:'Enregistrer Le cocktail'}).click();
+  await page.getByRole('link',{name:'Ouvrir mon carnet'}).click();
+  await page.getByLabel('Votre note').fill('Ambiance souhaitée');
+  await page.reload();
+  await expect(page.getByLabel('Votre note')).toHaveValue('Ambiance souhaitée');
+  await page.getByRole('link',{name:'Joindre le carnet au devis'}).click();
+  await expect(page.getByLabel('Joindre mon carnet')).toBeChecked();
+});
+test('carte, simulateur et conciergerie',async({page},info)=>{
+  await page.goto('/la-carte/a-l-assiette');
+  await page.getByLabel('Rechercher un plat').fill('Pavlova');
+  await expect(page.getByText('Pavlova aux fruits rouges')).toBeVisible();
+  await page.getByRole('link',{name:'Estimer ma réception'}).click();
+  await expect(page.getByText(/5\s500\s€/)).toBeVisible();
+  await page.getByLabel('Simuler un kit vaisselle').check();
+  await expect(page.getByText(/Hypothèse kit vaisselle séparée.*150/)).toBeVisible();
+  await page.getByLabel('Type d’événement').selectOption('chef');
+  await expect(page.getByText('Chef à domicile sur devis.')).toBeVisible();
+  if(process.env.MAISON_CAPTURES) await page.screenshot({path:process.env.MAISON_CAPTURES+'/estimation-'+info.project.name+'.png',fullPage:true});
+  await page.getByRole('button',{name:/Ouvrir la conciergerie/}).click();
+  await page.getByLabel('Votre question').fill('Allergie sévère, est-ce garanti ?');
+  await page.getByRole('button',{name:'Poser la question'}).click();
+  await expect(page.getByRole('log')).toContainText('vérification humaine');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+});
+test('demandes, accès et persistance',async({page,request,browser},info)=>{
+  const fixture={kind:'reservation',profile:'Particulier',event:'wedding',date:'2027-04-04',city:'Paris',adults:100,formula:'plat-central',firstName:'QA',lastName:'Exemple',email:`qa-${info.project.name}@example.test`,privacy:true};
+  expect((await request.post('/api/demandes',{data:{...fixture,date:''}})).status()).toBe(422);
+  expect((await request.post('/api/demandes',{data:fixture,headers:{origin:'https://example.test'}})).status()).toBe(403);
+  const created=await request.post('/api/demandes',{data:fixture});
+  expect(created.status()).toBe(201);
+  const {reference}=await created.json();
+  expect((await request.get('/admin')).status()).toBe(401);
+  const admin=await browser.newContext({...devices[info.project.name==='mobile'?'Pixel 7':'Desktop Chrome'],httpCredentials:{username:'qa-local',password:'fixture-only-1234567890'}});
+  try {
+    const view=await admin.newPage();
+    await view.goto('http://127.0.0.1:3100/admin');
+    await view.getByText(new RegExp(reference)).click();
+    const record=view.locator('details').filter({hasText:reference});
+    await expect(record.locator('pre').filter({hasText:'450000'})).toBeVisible();
+    await record.getByLabel('Notes internes').fill('Vérification locale');
+    await record.getByLabel('Statut de la demande',{exact:true}).selectOption('En cours de validation');
+    await record.getByRole('button',{name:'Enregistrer',exact:true}).click();
+    await expect(view.getByText(new RegExp(reference+'.*En cours de validation'))).toBeVisible();
+    if(process.env.MAISON_CAPTURES) await view.screenshot({path:process.env.MAISON_CAPTURES+'/gestion-'+info.project.name+'.png',fullPage:true});
+    const csv=await admin.request.get('http://127.0.0.1:3100/admin/export');
+    expect(await csv.text()).toContain(reference);
+    const date=info.project.name==='mobile'?'2027-05-04':'2027-06-04';
+    await view.getByLabel('Date',{exact:true}).fill(date);
+    await view.getByRole('button',{name:'Bloquer'}).click();
+    await expect(view.getByText(date,{exact:true})).toBeVisible();
+    expect((await request.post('/api/demandes',{data:{...fixture,date}})).status()).toBe(409);
+  } finally {await admin.close();}
+  await page.goto('/devis?event=corporate');
+  await page.getByLabel('Votre profil').selectOption('Entreprise');
+  await page.getByLabel('Ville').fill('Paris');
+  await page.getByLabel('Adultes').fill('45');
+  await page.getByLabel('Prénom').fill('QA');
+  await page.getByLabel('Nom',{exact:true}).fill('Exemple');
+  await page.getByLabel('E-mail',{exact:true}).fill(`express-${info.project.name}@example.test`);
+  await page.getByLabel(/J’ai lu les informations/).check();
+  await page.getByRole('button',{name:'Enregistrer ma demande'}).click();
+  await expect(page.getByRole('heading',{name:'Demande enregistrée'})).toBeVisible();
+});
+test('configuration détaillée et récapitulatif',async({page},info)=>{
+  await page.goto('/creer-mon-evenement');
+  const next=()=>page.getByRole('button',{name:'Continuer'}).click();
+  await page.getByLabel('Votre profil').selectOption('Particulier');
+  await next();
+  await page.getByLabel('Type d’événement').selectOption('wedding');
+  await next();
+  await page.getByLabel('Ville').fill('Paris');
+  await next();
+  await page.getByLabel('Adultes').fill('100');
+  await next();
+  await page.getByLabel('Formule envisagée').selectOption('a-l-assiette');
+  await next();
+  await page.getByLabel('Fondant au chocolat').check();
+  await next(); await next(); await next(); await next(); await next();
+  await page.getByLabel('Prénom').fill('QA');
+  await page.getByLabel('Nom',{exact:true}).fill('Exemple');
+  await page.getByLabel('E-mail',{exact:true}).fill(`detail-${info.project.name}@example.test`);
+  await next();
+  await expect(page.getByText('Fondant au chocolat',{exact:true})).toBeVisible();
+  if(process.env.MAISON_CAPTURES) await page.screenshot({path:process.env.MAISON_CAPTURES+'/recapitulatif-'+info.project.name+'.png',fullPage:true});
+  await page.getByLabel(/J’ai lu les informations/).check();
+  await page.getByRole('button',{name:'Enregistrer ma demande'}).click();
+  await expect(page.getByRole('heading',{name:'Demande enregistrée'})).toBeVisible();
+});
+test('pages publiques et vues de recette',async({page},info)=>{
+  const failures:string[]=[];
+  page.on('pageerror',error=>failures.push(error.message));
+  const folder=process.env.MAISON_CAPTURES;
+  const capture=async (name:string)=>{
+    if(folder){await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:`${folder}/${name}-${info.project.name}.png`,fullPage:true});}
+  };
+  for(const path of ['/la-maison','/entreprises','/evenements-prives','/prestations/chef-a-domicile','/prestations/gastronomie-marocaine','/la-carte','/creer-mon-evenement','/reservation','/realisations','/mon-carnet','/faq','/contact','/mentions-legales','/politique-de-confidentialite','/prestations/mariages','/collections','/prestations','/la-carte/plat-central']){
+    expect((await page.goto(path))?.status()).toBe(200);
+    await expect(page.getByRole('heading',{level:1})).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+    if(path==='/la-carte')await page.getByText('Comparer les deux formules').click();
+    if(!['/faq','/contact','/mentions-legales','/politique-de-confidentialite','/prestations/mariages','/collections','/prestations','/la-carte/plat-central'].includes(path))await capture(path.split('/').pop()!);
+  }
+  await page.goto('/');
+  if(info.project.name==='mobile'){
+    await page.getByText('Menu',{exact:true}).click();
+    await capture('navigation');
+    await page.getByText('Menu',{exact:true}).click();
+    await page.getByRole('button',{name:/Ouvrir la conciergerie/}).click();
+    await capture('conciergerie');
+  }
+  expect(failures).toEqual([]);
+});

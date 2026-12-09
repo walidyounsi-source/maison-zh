@@ -3,7 +3,7 @@ export const brand = {
   name: 'Maison ZH', founder: 'Zahra', since: 2018,
   email: 'maisonzh.traiteur@gmail.com', phone: '06 21 28 31 01', tel: '+33621283101',
   instagram: 'https://www.instagram.com/traiteur_maisonzh/',
-  logo: '', portrait: '/media/founder/zahra.webp',
+  logo: '/media/brand/maison-zh.webp', portrait: '/media/founder/zahra.webp',
 };
 export const inclusions = ['Cocktail de bienvenue · 7 mets par personne', 'Bar à mocktails', 'Entrée, plat et dessert', 'Boissons soft, eaux et pain', 'Décoration du buffet'];
 export const extras = ['Service', 'Déplacement', 'Installation', 'Animations culinaires', 'Souris d’agneau', 'Kit vaisselle'];

@@ -6,7 +6,7 @@ import { media } from '../lib/content';
 
 export const nav = [['La Maison','/la-maison'],['Entreprises','/entreprises'],['Événements privés','/evenements-prives'],['La Carte','/la-carte'],['Réalisations','/realisations']];
 export function Wordmark() {
-  return <Link href="/" className="wordmark" aria-label="Maison ZH, accueil">{brand.logo ? <Image src={brand.logo} width={175} height={57} alt="Maison ZH Traiteur"/> : <><span>MAISON <i>ZH</i></span><small>TRAITEUR</small></>}</Link>;
+  return <Link href="/" className="wordmark" aria-label="Maison ZH, accueil"><Image src={brand.logo} width={1080} height={388} sizes="(max-width: 640px) 118px, 162px" alt="Maison ZH Traiteur"/></Link>;
 }
 export function Header() {
   return <header className="header"><div className="header-inner"><Wordmark/><nav className="desktop-nav" aria-label="Navigation principale">{nav.map(([text,href])=><Link key={href} href={href}>{text}</Link>)}</nav><Link className="button header-cta" href="/devis">Demander un devis <ArrowUpRight size={15}/></Link><details className="mobile-nav"><summary>Menu</summary><nav aria-label="Navigation mobile">{[...nav,['Demander un devis','/devis']].map(([text,href])=><Link key={href} href={href}>{text}</Link>)}</nav></details></div></header>;
